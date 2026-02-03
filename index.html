@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Inflation Calculator & Smart Investing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #609bd3;
+            --primary-dark: #003066;
+            --primary-light: #dbeafe;
+            --secondary: #10b981;
+            --secondary-dark: #0da271;
+            --secondary-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Authentication Pages */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,170.7C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-card p {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .auth-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .auth-form input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .auth-form input:hover {
+            border-color: #93c5fd;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 14px 24px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            transition: var(--transition);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--gray) 0%, #4b5563 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 16px rgba(107, 114, 128, 0.3);
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .auth-switch a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .auth-switch a:hover::after {
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .logo p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 6px;
+            display: none;
+            font-weight: 500;
+        }
+
+        /* Main App Styles (after login) */
+        .app-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, var(--primary) 50%, #1e3a8a 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 12px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 8px 0;
+            position: relative;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: white;
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 16px;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Input Control Section (Sticky Below Header) - FIXED */
+        .input-control-section {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 68px;
+            z-index: 999;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--gray-light);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .control-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-input {
+            position: relative;
+            width: 100%;
+        }
+
+        .control-input input {
+            width: 100%;
+            padding: 12px 16px 12px 45px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .control-input input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .control-input input:hover {
+            border-color: #93c5fd;
+        }
+
+        .control-input i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .control-btn {
+            display: flex;
+            align-items: flex-end;
+            height: 100%;
+            min-width: 200px;
+        }
+
+        .control-btn .btn {
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 50px;
+            animation: pulse 2s infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+            }
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* Main Content - FIXED Chart Alignment */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 40px;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s forwards;
+            border: 1px solid var(--gray-light);
+            transition: var(--transition);
+        }
+
+        .section:hover {
+            box-shadow: var(--box-shadow-lg);
+            transform: translateY(-5px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+            display: inline-block;
+            font-size: 1.8rem;
+            position: relative;
+            letter-spacing: -0.3px;
+        }
+
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .section h3 {
+            color: var(--dark);
+            margin: 25px 0 15px;
+            font-size: 1.4rem;
+        }
+
+        .section p {
+            margin-bottom: 15px;
+            color: var(--gray);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, var(--primary-light) 0%, var(--secondary-light) 100%);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .highlight::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(30deg);
+        }
+
+        .highlight h3 {
+            color: var(--primary-dark);
+            margin-top: 0;
+        }
+
+        /* Visualization - FIXED Alignment */
+        .visualization {
+            margin: 30px 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+        }
+
+        .value-decrease-chart {
+            width: 100%;
+            max-width: 700px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        /* Calculator - FIXED Layout */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+            align-items: start;
+        }
+
+        .calculator-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .input-box input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--primary-light) 0%, var(--primary) 100%);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .slider-value {
+            min-width: 80px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+            background: var(--primary-light);
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+        }
+
+        .calculator-results {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            justify-content: flex-start;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--light) 0%, #f0f9ff 100%);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card h4 {
+            color: var(--gray);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-card .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .counter {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Chart Container - FIXED Alignment */
+        .chart-container {
+            margin: 30px auto 0;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Investment Comparison */
+        .investment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .investment-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .investment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .investment-card.gold {
+            border-color: #fbbf24;
+        }
+
+        .investment-card.gold::before {
+            background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        .investment-card.equity {
+            border-color: #10b981;
+        }
+
+        .investment-card.equity::before {
+            background: linear-gradient(90deg, #10b981 0%, #0da271 100%);
+        }
+
+        .investment-card.mutual-fund {
+            border-color: #3b82f6;
+        }
+
+        .investment-card.mutual-fund::before {
+            background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .investment-card.fixed-deposit {
+            border-color: #8b5cf6;
+        }
+
+        .investment-card.fixed-deposit::before {
+            background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .investment-card.show {
+            animation: slideInFromSide 0.8s forwards;
+        }
+
+        @keyframes slideInFromSide {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .investment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .investment-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .investment-card:hover .investment-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .investment-card.gold .investment-icon {
+            color: #fbbf24;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .investment-card.equity .investment-icon {
+            color: #10b981;
+            background: linear-gradient(135deg, #10b981 0%, #0da271 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .investment-card.mutual-fund .investment-icon {
+            color: #3b82f6;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .investment-card.fixed-deposit .investment-icon {
+            color: #8b5cf6;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .investment-card h4 {
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .return-rate {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin: 12px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .positive {
+            color: var(--secondary);
+            text-shadow: 1px 1px 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .negative {
+            color: var(--danger);
+            text-shadow: 1px 1px 2px rgba(239, 68, 68, 0.2);
+        }
+
+        .neutral {
+            color: var(--warning);
+            text-shadow: 1px 1px 2px rgba(245, 158, 11, 0.2);
+        }
+
+        .trustability-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: white;
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .trustability-low {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+        }
+
+        .trustability-medium {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .trustability-high {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+        }
+
+        /* Chart Comparison - FIXED */
+        .chart-comparison {
+            margin: 35px auto;
+            height: 350px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Summary Section */
+        .summary-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .summary-actions .btn {
+            width: auto;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            border-radius: var(--border-radius-sm);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--gray);
+            border-top: 1px solid var(--gray-light);
+            margin-top: 50px;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .app-footer p:first-child {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .real-life-example {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 5px solid #f59e0b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .real-life-example::before {
+            content: '☕';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 3rem;
+            opacity: 0.1;
+            transform: rotate(15deg);
+        }
+
+        .real-life-example h4 {
+            color: var(--dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+        }
+
+        .rupee-symbol {
+            color: #059669;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Investment Results Section (Dynamic) - FIXED */
+        .investment-results-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 40px;
+            margin: 40px 0;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease;
+            border: 2px solid var(--primary-light);
+            width: 100%;
+        }
+
+        .investment-results-section.show {
+            opacity: 1;
+            transform: scale(1);
+            box-shadow: var(--box-shadow-lg);
+        }
+
+        .dynamic-results {
+            margin-top: 35px;
+        }
+
+        /* Chart Animation Classes - FIXED */
+        .chart-animate {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .chart-animate.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive - FIXED */
+        @media (max-width: 992px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .investment-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .control-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .control-item {
+                width: 100%;
+            }
+            
+            .control-btn {
+                width: 100%;
+                min-width: 100%;
+                margin-top: 10px;
+            }
+            
+            .control-btn .btn {
+                width: 100%;
+            }
+            
+            .chart-container, .chart-comparison {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 25px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .investment-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .summary-actions {
+                flex-direction: column;
+            }
+            
+            .summary-actions .btn {
+                width: 100%;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .auth-card {
+                padding: 30px;
+                margin: 20px;
+            }
+            
+            .section h2 {
+                font-size: 1.5rem;
+            }
+            
+            .result-card .value, .counter {
+                font-size: 1.8rem;
+            }
+            
+            .visualization {
+                min-height: 300px;
+            }
+            
+            .value-decrease-chart, .chart-container, .chart-comparison {
+                height: 300px;
+            }
+            
+            .calculator-results {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section {
+                padding: 20px;
+            }
+            
+            .value-decrease-chart, .chart-container, .chart-comparison {
+                height: 250px;
+            }
+            
+            .visualization {
+                min-height: 250px;
+            }
+            
+            .control-btn .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Animation for counters */
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Floating animation for cards */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Glowing effect for important elements */
+        .glow {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        
+        /* Alert styling */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--border-radius-sm);
+            margin: 10px 0;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .alert-success {
+            background: var(--secondary-light);
+            color: var(--secondary-dark);
+            border: 1px solid var(--secondary);
+        }
+        
+        .alert-error {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Pages -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="logo">
+                <h1>Dynamic<span>Inflation</span></h1>
+                <p>Smart Investing with Dynamic Calculations</p>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-form">
+                <h2>Welcome Back</h2>
+                <p>Sign in to continue to your dashboard</p>
+                
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" placeholder="Enter your email" required>
+                        <div class="error-message" id="login-email-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                        <div class="error-message" id="login-password-error"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Sign In</button>
+                </form>
+                
+                <div class="auth-switch">
+                    Don't have an account? <a href="#" id="switch-to-register">Register</a>
+                </div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="register-form" class="hidden">
+                <h2>Create Account</h2>
+                <p>Sign up to start your inflation awareness journey</p>
+                
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" placeholder="Enter your full name" required>
+                        <div class="error-message" id="register-name-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" placeholder="Enter your email" required>
+                        <div class="error-message" id="register-email-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        label for="register-password">Password</label>
+                        <input type="password" id="register-password" placeholder="Create a password (min 6 chars)" required>
+                        <div class="error-message" id="register-password-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirm Password</label>
+                        <input type="password" id="register-confirm-password" placeholder="Confirm your password" required>
+                        <div class="error-message" id="register-confirm-password-error"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Create Account</button>
+                </form>
+                
+                <div class="auth-switch">
+                    Already have an account? <a href="#" id="switch-to-login">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Application (hidden until login) -->
+    <div id="main-app" class="hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container header-content">
+                <div class="logo" style="margin-bottom: 0;">
+                    <h1 style="font-size: 1.5rem; margin-bottom: 0; background: white; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Dynamic<span>Inflation</span></h1>
+                </div>
+                
+                <nav class="nav-links">
+                    <a href="#section1" class="active">Inflation Basics</a>
+                    <a href="#section2">Calculator</a>
+                    <a href="#section3">Investments</a>
+                    <a href="#section4">Analysis</a>
+                    <a href="#section5">Summary</a>
+                </nav>
+                
+                <div class="user-info">
+                    <span id="user-greeting">Welcome, User</span>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Sticky Input Control Section - FIXED -->
+        <div class="input-control-section">
+            <div class="container control-container">
+                <div class="control-item">
+                    <label for="start-year"><i class="fas fa-calendar-alt"></i> Starting Year</label>
+                    <div class="control-input">
+                        <i class="fas fa-calendar"></i>
+                        <input type="number" id="start-year" min="2000" max="2025" value="2015">
+                    </div>
+                    <div class="input-hint">Enter year between 2000-2025</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="start-amount"><i class="fas fa-rupee-sign"></i> Amount (₹)</label>
+                    <div class="control-input">
+                        <i class="fas fa-wallet"></i>
+                        <input type="number" id="start-amount" min="100" max="1000000" value="40000">
+                    </div>
+                    <div class="input-hint">Enter amount to visualize</div>
+                </div>
+                
+                <div class="control-btn">
+                    <button class="btn" id="update-chart-btn">
+                        <i class="fas fa-sync-alt"></i> Update All Charts & Cards
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <main class="main-content container">
+            <!-- Section 1: What is Inflation? -->
+            <section id="section1" class="section">
+                <h2>What is Inflation?</h2>
+                <p>Inflation is the rate at which prices for goods and services increase over time, reducing the purchasing power of your money. When inflation rises, each rupee you own buys a smaller percentage of a product or service.</p>
+                
+                <div class="real-life-example">
+                    <h4><i class="fas fa-coffee"></i> Real-Life Example</h4>
+                    <p>If a cup of chai costs <span class="rupee-symbol">₹</span>20 today and inflation is <span id="example-inflation-rate" class="gradient-text">5.5%</span> per year:</p>
+                    <ul style="margin-left: 20px; color: var(--gray);">
+                        <li>Next year: <span class="rupee-symbol">₹</span><span id="example-next-year">21.10</span></li>
+                        <li>In 5 years: <span class="rupee-symbol">₹</span><span id="example-5-years">26.11</span></li>
+                        <li>In 10 years: <span class="rupee-symbol">₹</span><span id="example-10-years">34.08</span></li>
+                    </ul>
+                    <p style="margin-top: 12px; font-weight: 600;">Your <span class="rupee-symbol">₹</span>20 today will buy less than half a cup of chai in 10 years!</p>
+                </div>
+                
+                <h3>How Money Value Decreases Over Time</h3>
+                <p>The chart below shows how the purchasing power of <span class="rupee-symbol gradient-text">₹<span id="chart-amount-label">40,000</span></span> decreases over <span class="gradient-text" id="chart-years-label">10</span> years from <span class="gradient-text" id="chart-start-year-label">2015</span> to <span class="gradient-text" id="chart-end-year-label">2025</span> at dynamic inflation rates.</p>
+                
+                <div class="visualization">
+                    <canvas id="valueDecreaseChart" class="value-decrease-chart chart-animate"></canvas>
+                </div>
+                
+                <p style="font-weight: 500;">This is why simply saving money in a bank account with low interest can actually make you lose wealth over time. Your money needs to grow faster than inflation to maintain its purchasing power.</p>
+            </section>
+            
+            <!-- Section 2: Inflation Calculator -->
+            <section id="section2" class="section">
+                <h2>Dynamic Inflation Calculator</h2>
+                <p>Calculate how inflation will affect your savings over time. See how much purchasing power you'll lose and what your money will be worth in the future.</p>
+                
+                <div class="calculator-container">
+                    <div class="calculator-inputs">
+                        <div class="input-row">
+                            <div class="input-box">
+                                <label for="calculator-years">Number of Years</label>
+                                <input type="number" id="calculator-years" min="1" max="50" value="10">
+                            </div>
+                            
+                            <div class="input-box">
+                                <label for="calculator-amount">Savings Amount (₹)</label>
+                                <input type="number" id="calculator-amount" min="1000" max="10000000" value="50000">
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="inflation-rate">Average Inflation Rate: <span id="avg-inflation-rate" class="gradient-text">5.5%</span></label>
+                            <p style="font-size: 0.9rem; color: var(--gray); margin-top: 8px;">Based on dynamic calculation from your selected years</p>
+                        </div>
+                        
+                        <button class="btn" id="calculate-btn">
+                            <i class="fas fa-calculator"></i> Calculate
+                        </button>
+                    </div>
+                    
+                    <div class="calculator-results">
+                        <div class="result-card floating">
+                            <h4>Future Value After Inflation</h4>
+                            <div class="counter" id="future-value"><span class="rupee-symbol">₹</span>29,012</div>
+                            <p>This is what your savings will be worth</p>
+                        </div>
+                        
+                        <div class="result-card floating" style="animation-delay: 1s;">
+                            <h4>Loss of Purchasing Power</h4>
+                            <div class="counter" id="power-loss"><span class="rupee-symbol">₹</span>20,988</div>
+                            <p>This is how much value your savings will lose</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="inflationPieChart" class="chart-animate"></canvas>
+                </div>
+                
+                <!-- Dynamic Investment Results Section -->
+                <div id="dynamic-investment-results" class="investment-results-section hidden">
+                    <h3>How Your Savings Could Grow With Investments</h3>
+                    <p>Based on your savings of <span id="dynamic-savings-amount" class="rupee-symbol gradient-text">₹50,000</span> over <span id="dynamic-years" class="gradient-text">10</span> years:</p>
+                    
+                    <div class="investment-grid dynamic-results">
+                        <!-- Cards will be dynamically inserted here -->
+                    </div>
+                    
+                    <h3>Inflation vs Investment Growth</h3>
+                    <div class="chart-comparison">
+                        <canvas id="dynamicComparisonChart" class="chart-animate"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 3: How Investments Help Beat Inflation -->
+            <section id="section3" class="section">
+                <h2>How Investments Help Beat Inflation</h2>
+                <p>While inflation erodes the value of your money, smart investing can help you not only preserve but grow your wealth. Investments that yield returns higher than the inflation rate increase your purchasing power over time.</p>
+                
+                <div class="highlight">
+                    <h3>The Power of Compound Growth</h3>
+                    <p>If you invest <span class="rupee-symbol gradient-text">₹<span id="compound-amount">50,000</span></span> with an average annual return of 12%, in <span class="gradient-text" id="compound-years">10</span> years it will grow to approximately <span class="rupee-symbol gradient-text">₹<span id="compound-future-value">1,55,292</span></span>. With <span class="gradient-text" id="compound-inflation">5.5%</span> inflation, that same amount would only be worth about <span class="rupee-symbol gradient-text">₹<span id="compound-inflation-adjusted">90,958</span></span> in today's rupees. While inflation reduced the purchasing power, investing still resulted in a net gain of <span class="rupee-symbol gradient-text">₹<span id="compound-net-gain">40,958</span></span> in today's rupees.</p>
+                </div>
+                
+                <h3>Inflation vs. Investment Growth Over Time</h3>
+                <div class="chart-container">
+                    <canvas id="inflationVsInvestmentChart" class="chart-animate"></canvas>
+                </div>
+                
+                <p>The key is to choose investment vehicles that historically outperform inflation over the long term. Different assets have different risk and return profiles, so diversification is essential.</p>
+            </section>
+            
+            <!-- Section 4: Investment vs Inflation Analysis -->
+            <section id="section4" class="section">
+                <h2>Investment vs Inflation Analysis</h2>
+                <p>Here's how different investment options have performed against inflation over the past <span id="analysis-years-label" class="gradient-text">3</span> years. The real profit is calculated by subtracting the average inflation rate from the investment return.</p>
+                
+                <div class="investment-grid" id="investment-cards-section">
+                    <div class="investment-card gold">
+                        <div class="trustability-badge trustability-medium">Medium Trust</div>
+                        <div class="investment-icon">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <h4>Gold</h4>
+                        <p>Average Return (<span class="analysis-year">3</span> years)</p>
+                        <div class="return-rate" id="gold-return">10.2%</div>
+                        <p>Real Profit After Inflation</p>
+                        <div class="return-rate positive" id="gold-profit">+4.7%</div>
+                        <p style="font-size: 0.85rem; margin-top: 12px; color: var(--gray);">Safe haven during economic crises</p>
+                    </div>
+                    
+                    <div class="investment-card equity">
+                        <div class="trustability-badge trustability-high">High Trust</div>
+                        <div class="investment-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Equity (Stocks)</h4>
+                        <p>Average Return (<span class="analysis-year">3</span> years)</p>
+                        <div class="return-rate" id="equity-return">14.5%</div>
+                        <p>Real Profit After Inflation</p>
+                        <div class="return-rate positive" id="equity-profit">+9.0%</div>
+                        <p style="font-size: 0.85rem; margin-top: 12px; color: var(--gray);">High growth potential with risk</p>
+                    </div>
+                    
+                    <div class="investment-card mutual-fund">
+                        <div class="trustability-badge trustability-high">High Trust</div>
+                        <div class="investment-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h4>Mutual Funds</h4>
+                        <p>Average Return (<span class="analysis-year">3</span> years)</p>
+                        <div class="return-rate" id="mutual-fund-return">12.8%</div>
+                        <p>Real Profit After Inflation</p>
+                        <div class="return-rate positive" id="mutual-fund-profit">+7.3%</div>
+                        <p style="font-size: 0.85rem; margin-top: 12px; color: var(--gray);">Professional fund management</p>
+                    </div>
+                    
+                    <div class="investment-card fixed-deposit">
+                        <div class="trustability-badge trustability-low">Low Trust</div>
+                        <div class="investment-icon">
+                            <i class="fas fa-landmark"></i>
+                        </div>
+                        <h4>Fixed Deposit</h4>
+                        <p>Average Return (<span class="analysis-year">3</span> years)</p>
+                        <div class="return-rate" id="fixed-deposit-return">6.5%</div>
+                        <p>Real Profit After Inflation</p>
+                        <div class="return-rate neutral" id="fixed-deposit-profit">+1.0%</div>
+                        <p style="font-size: 0.85rem; margin-top: 12px; color: var(--gray);">Low risk, minimal real growth</p>
+                    </div>
+                </div>
+                
+                <h3>Investment Performance Comparison</h3>
+                <div class="chart-comparison">
+                    <canvas id="investmentComparisonChart" class="chart-animate"></canvas>
+                </div>
+                
+                <div class="highlight">
+                    <p><strong style="color: var(--primary-dark);">Key Insight:</strong> While Fixed Deposits provide safety, they barely beat inflation, offering minimal real growth. Equity and Mutual Funds have historically provided the best protection against inflation over the long term with high trustability scores.</p>
+                </div>
+            </section>
+            
+            <!-- Section 5: Summary & Awareness Message -->
+            <section id="section5" class="section">
+                <h2>Summary & Awareness Message</h2>
+                <p>Inflation is often called the "silent thief" because it slowly erodes your purchasing power without most people noticing. Simply saving money in traditional bank accounts is not enough to protect your wealth from inflation.</p>
+                
+                <div class="highlight">
+                    <h3>The Bottom Line</h3>
+                    <p>To truly grow your wealth, you need to invest in assets that generate returns higher than the inflation rate. While all investments carry some risk, the risk of losing purchasing power to inflation is 100% certain if you don't invest wisely.</p>
+                </div>
+                
+                <h3>Key Takeaways</h3>
+                <ul style="margin-left: 20px; margin-bottom: 25px; color: var(--gray); line-height: 1.8;">
+                    <li><i class="fas fa-arrow-down" style="color: var(--danger); margin-right: 8px;"></i> Inflation reduces the value of money over time - your <span class="rupee-symbol">₹</span>100 today may be worth only <span class="rupee-symbol">₹</span>60 in 10 years</li>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--warning); margin-right: 8px;"></i> Saving alone is not enough to beat inflation</li>
+                    <li><i class="fas fa-chart-line" style="color: var(--secondary); margin-right: 8px;"></i> Investments with returns higher than inflation increase your purchasing power</li>
+                    <li><i class="fas fa-layer-group" style="color: var(--primary); margin-right: 8px;"></i> Diversification across asset classes reduces risk</li>
+                    <li><i class="fas fa-rocket" style="color: var(--primary-dark); margin-right: 8px;"></i> Starting early and investing regularly maximizes the power of compounding</li>
+                </ul>
+                
+                <p style="font-size: 1.1rem; font-weight: 600; color: var(--primary-dark);">Begin your investment journey today. Start small, be consistent, and focus on long-term growth. Your future self will thank you for taking action now.</p>
+                
+                <div class="summary-actions">
+                    <button class="btn btn-success" id="save-results-btn">
+                        <i class="fas fa-save"></i> Save My Results
+                    </button>
+                    <button class="btn btn-secondary" id="download-pdf-btn">
+                        <i class="fas fa-file-pdf"></i> Download as PDF
+                    </button>
+                    <button class="btn" id="start-investing-btn">
+                        <i class="fas fa-rocket"></i> Start Investing Today
+                    </button>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <p>Dynamic Inflation Calculator &copy; 2023. This is for educational purposes only. Investment decisions should be made after consulting with a financial advisor.</p>
+                <p style="margin-top: 15px; font-size: 0.85rem; color: var(--gray);">All calculations are dynamic based on your inputs. Historical inflation data is simulated for demonstration.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // Enhanced Dynamic JavaScript Code - FIXED
+        
+        // Historical inflation data (simulated for demonstration)
+        const historicalInflationData = {
+            2000: 4.0, 2001: 3.7, 2002: 4.3, 2003: 3.8, 2004: 3.8,
+            2005: 4.2, 2006: 5.8, 2007: 6.4, 2008: 8.3, 2009: 10.9,
+            2010: 12.0, 2011: 8.9, 2012: 9.3, 2013: 10.9, 2014: 6.7,
+            2015: 5.9, 2016: 4.9, 2017: 3.3, 2018: 3.9, 2019: 4.8,
+            2020: 6.2, 2021: 5.5, 2022: 6.7, 2023: 5.0, 2024: 5.2,
+            2025: 5.5
+        };
+
+        // Historical investment returns (simulated based on years)
+        const historicalInvestmentReturns = {
+            // Base returns for 3 years (adjust based on selected years)
+            base: {
+                gold: 10.2,
+                equity: 14.5,
+                mutualFund: 12.8,
+                fixedDeposit: 6.5
+            },
+            // Adjustment factors for different time periods
+            adjustment: {
+                // For longer periods, returns tend to normalize
+                // For shorter periods, volatility is higher
+                1: { gold: 0.8, equity: 0.7, mutualFund: 0.8, fixedDeposit: 1.0 },
+                3: { gold: 1.0, equity: 1.0, mutualFund: 1.0, fixedDeposit: 1.0 },
+                5: { gold: 1.1, equity: 1.2, mutualFund: 1.1, fixedDeposit: 1.0 },
+                10: { gold: 1.2, equity: 1.3, mutualFund: 1.2, fixedDeposit: 0.9 }
+            }
+        };
+
+        // App State with Updated Data
+        const appState = {
+            isLoggedIn: false,
+            currentUser: null,
+            currentStartYear: 2015,
+            currentStartAmount: 40000,
+            currentYears: 10,
+            currentInflationRate: 5.5,
+            investmentReturns: {
+                gold: 10.2,
+                equity: 14.5,
+                mutualFund: 12.8,
+                fixedDeposit: 6.5
+            },
+            investmentTrust: {
+                gold: "medium",
+                equity: "high", 
+                mutualFund: "high",
+                fixedDeposit: "low"
+            }
+        };
+
+        // DOM Elements
+        const authContainer = document.getElementById('auth-container');
+        const mainApp = document.getElementById('main-app');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const switchToRegister = document.getElementById('switch-to-register');
+        const switchToLogin = document.getElementById('switch-to-login');
+        const loginFormElement = document.getElementById('loginForm');
+        const registerFormElement = document.getElementById('registerForm');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userGreeting = document.getElementById('user-greeting');
+        
+        // Dynamic Input Elements - FIXED
+        const startYearInput = document.getElementById('start-year');
+        const startAmountInput = document.getElementById('start-amount');
+        const updateChartBtn = document.getElementById('update-chart-btn');
+        const calculatorYearsInput = document.getElementById('calculator-years');
+        const calculatorAmountInput = document.getElementById('calculator-amount');
+        const calculateBtn = document.getElementById('calculate-btn');
+        
+        // Investment card elements
+        const goldReturnEl = document.getElementById('gold-return');
+        const goldProfitEl = document.getElementById('gold-profit');
+        const equityReturnEl = document.getElementById('equity-return');
+        const equityProfitEl = document.getElementById('equity-profit');
+        const mutualFundReturnEl = document.getElementById('mutual-fund-return');
+        const mutualFundProfitEl = document.getElementById('mutual-fund-profit');
+        const fixedDepositReturnEl = document.getElementById('fixed-deposit-return');
+        const fixedDepositProfitEl = document.getElementById('fixed-deposit-profit');
+        
+        // Chart instances
+        let valueDecreaseChart, inflationPieChart, inflationVsInvestmentChart, investmentComparisonChart, dynamicComparisonChart;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in (from session storage)
+            const savedUser = sessionStorage.getItem('inflationAppUser');
+            if (savedUser) {
+                try {
+                    appState.currentUser = JSON.parse(savedUser);
+                    appState.isLoggedIn = true;
+                    showMainApp();
+                    initializeCharts();
+                    updateAllCharts();
+                    setupScrollAnimations();
+                } catch (e) {
+                    console.error("Error parsing saved user data:", e);
+                    sessionStorage.removeItem('inflationAppUser');
+                }
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Event Listeners Setup - FIXED
+        function setupEventListeners() {
+            // Authentication switches
+            if (switchToRegister) {
+                switchToRegister.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    loginForm.classList.add('hidden');
+                    registerForm.classList.remove('hidden');
+                });
+            }
+            
+            if (switchToLogin) {
+                switchToLogin.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    registerForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                });
+            }
+            
+            // Login form submission
+            if (loginFormElement) {
+                loginFormElement.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const email = document.getElementById('login-email').value;
+                    const password = document.getElementById('login-password').value;
+                    
+                    // Simple validation
+                    let isValid = true;
+                    
+                    if (!email || !validateEmail(email)) {
+                        showError('login-email-error', 'Please enter a valid email address');
+                        isValid = false;
+                    } else {
+                        hideError('login-email-error');
+                    }
+                    
+                    if (!password || password.length < 6) {
+                        showError('login-password-error', 'Password must be at least 6 characters');
+                        isValid = false;
+                    } else {
+                        hideError('login-password-error');
+                    }
+                    
+                    if (isValid) {
+                        // Simulate login
+                        appState.currentUser = {
+                            name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1),
+                            email: email
+                        };
+                        appState.isLoggedIn = true;
+                        
+                        // Save to session storage
+                        sessionStorage.setItem('inflationAppUser', JSON.stringify(appState.currentUser));
+                        
+                        // Show main app
+                        showMainApp();
+                        initializeCharts();
+                        updateAllCharts();
+                        setupScrollAnimations();
+                    }
+                });
+            }
+            
+            // Register form submission
+            if (registerFormElement) {
+                registerFormElement.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const name = document.getElementById('register-name').value;
+                    const email = document.getElementById('register-email').value;
+                    const password = document.getElementById('register-password').value;
+                    const confirmPassword = document.getElementById('register-confirm-password').value;
+                    
+                    // Validation
+                    let isValid = true;
+                    
+                    if (!name || name.length < 2) {
+                        showError('register-name-error', 'Please enter your full name');
+                        isValid = false;
+                    } else {
+                        hideError('register-name-error');
+                    }
+                    
+                    if (!email || !validateEmail(email)) {
+                        showError('register-email-error', 'Please enter a valid email address');
+                        isValid = false;
+                    } else {
+                        hideError('register-email-error');
+                    }
+                    
+                    if (!password || password.length < 6) {
+                        showError('register-password-error', 'Password must be at least 6 characters');
+                        isValid = false;
+                    } else {
+                        hideError('register-password-error');
+                    }
+                    
+                    if (password !== confirmPassword) {
+                        showError('register-confirm-password-error', 'Passwords do not match');
+                        isValid = false;
+                    } else {
+                        hideError('register-confirm-password-error');
+                    }
+                    
+                    if (isValid) {
+                        // Simulate registration
+                        appState.currentUser = {
+                            name: name,
+                            email: email
+                        };
+                        appState.isLoggedIn = true;
+                        
+                        // Save to session storage
+                        sessionStorage.setItem('inflationAppUser', JSON.stringify(appState.currentUser));
+                        
+                        // Show main app
+                        showMainApp();
+                        initializeCharts();
+                        updateAllCharts();
+                        setupScrollAnimations();
+                    }
+                });
+            }
+            
+            // Logout button
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    appState.isLoggedIn = false;
+                    appState.currentUser = null;
+                    sessionStorage.removeItem('inflationAppUser');
+                    showAuth();
+                });
+            }
+            
+            // Navigation links
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Scroll to section
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 130,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Update Chart Button - FIXED to update cards too
+            if (updateChartBtn) {
+                updateChartBtn.addEventListener('click', function() {
+                    // Add click effect
+                    this.classList.add('glow');
+                    setTimeout(() => this.classList.remove('glow'), 300);
+                    
+                    updateAppStateFromInputs();
+                    updateAllCharts();
+                    updateInvestmentCards(); // NEW: Update investment cards
+                });
+            }
+            
+            // Calculate Button
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', function() {
+                    // Add click effect
+                    this.classList.add('glow');
+                    setTimeout(() => this.classList.remove('glow'), 300);
+                    
+                    updateCalculator();
+                    
+                    // Show dynamic investment results
+                    showDynamicInvestmentResults();
+                    
+                    // Animate charts
+                    animateCharts();
+                });
+            }
+            
+            // Input change events (real-time updates) - FIXED
+            if (startYearInput) {
+                startYearInput.addEventListener('input', function() {
+                    updateAppStateFromInputs(true);
+                });
+                
+                startYearInput.addEventListener('change', function() {
+                    updateAppStateFromInputs();
+                });
+            }
+            
+            if (startAmountInput) {
+                startAmountInput.addEventListener('input', function() {
+                    updateAppStateFromInputs(true);
+                });
+                
+                startAmountInput.addEventListener('change', function() {
+                    updateAppStateFromInputs();
+                });
+            }
+            
+            if (calculatorYearsInput) {
+                calculatorYearsInput.addEventListener('input', function() {
+                    updateCalculator();
+                });
+            }
+            
+            if (calculatorAmountInput) {
+                calculatorAmountInput.addEventListener('input', function() {
+                    updateCalculator();
+                });
+            }
+            
+            // Action buttons
+            const saveResultsBtn = document.getElementById('save-results-btn');
+            const downloadPdfBtn = document.getElementById('download-pdf-btn');
+            const startInvestingBtn = document.getElementById('start-investing-btn');
+            
+            if (saveResultsBtn) {
+                saveResultsBtn.addEventListener('click', function() {
+                    this.classList.add('glow');
+                    setTimeout(() => this.classList.remove('glow'), 300);
+                    alert('Your results have been saved to your account!');
+                });
+            }
+            
+            if (downloadPdfBtn) {
+                downloadPdfBtn.addEventListener('click', function() {
+                    this.classList.add('glow');
+                    setTimeout(() => this.classList.remove('glow'), 300);
+                    alert('PDF report is being generated... This would download in a real application.');
+                });
+            }
+            
+            if (startInvestingBtn) {
+                startInvestingBtn.addEventListener('click', function() {
+                    this.classList.add('glow');
+                    setTimeout(() => this.classList.remove('glow'), 300);
+                    alert('Redirecting to investment platforms... (This is a demo)');
+                });
+            }
+        }
+
+        // Calculate investment returns based on selected years
+        function calculateInvestmentReturns(years) {
+            // Determine adjustment factor based on years
+            let adjustmentFactor;
+            if (years <= 1) {
+                adjustmentFactor = historicalInvestmentReturns.adjustment[1];
+            } else if (years <= 3) {
+                adjustmentFactor = historicalInvestmentReturns.adjustment[3];
+            } else if (years <= 5) {
+                adjustmentFactor = historicalInvestmentReturns.adjustment[5];
+            } else {
+                adjustmentFactor = historicalInvestmentReturns.adjustment[10];
+            }
+            
+            // Calculate returns with adjustment and some random variation
+            const base = historicalInvestmentReturns.base;
+            
+            // Add some dynamic variation based on years (longer periods = more stable returns)
+            const variation = years <= 3 ? 0.2 : years <= 5 ? 0.15 : 0.1;
+            
+            return {
+                gold: base.gold * adjustmentFactor.gold * (1 + (Math.random() - 0.5) * variation),
+                equity: base.equity * adjustmentFactor.equity * (1 + (Math.random() - 0.5) * variation),
+                mutualFund: base.mutualFund * adjustmentFactor.mutualFund * (1 + (Math.random() - 0.5) * variation),
+                fixedDeposit: base.fixedDeposit * adjustmentFactor.fixedDeposit * (1 + (Math.random() - 0.5) * variation * 0.5) // Less variation for FD
+            };
+        }
+
+        // Update investment cards with new returns
+        function updateInvestmentCards() {
+            const analysisYears = Math.min(10, 2025 - appState.currentStartYear + 1);
+            
+            // Calculate new returns based on selected years
+            const newReturns = calculateInvestmentReturns(analysisYears);
+            
+            // Update app state
+            appState.investmentReturns = newReturns;
+            
+            // Update card displays
+            updateInvestmentCardDisplays(newReturns, analysisYears);
+            
+            // Update the analysis years label
+            document.getElementById('analysis-years-label').textContent = analysisYears;
+            document.querySelectorAll('.analysis-year').forEach(el => {
+                el.textContent = analysisYears;
+            });
+        }
+
+        // Update investment card displays
+        function updateInvestmentCardDisplays(returns, years) {
+            // Update return rates
+            goldReturnEl.textContent = returns.gold.toFixed(1) + '%';
+            equityReturnEl.textContent = returns.equity.toFixed(1) + '%';
+            mutualFundReturnEl.textContent = returns.mutualFund.toFixed(1) + '%';
+            fixedDepositReturnEl.textContent = returns.fixedDeposit.toFixed(1) + '%';
+            
+            // Calculate and update real profits
+            const goldProfit = returns.gold - appState.currentInflationRate;
+            const equityProfit = returns.equity - appState.currentInflationRate;
+            const mutualFundProfit = returns.mutualFund - appState.currentInflationRate;
+            const fixedDepositProfit = returns.fixedDeposit - appState.currentInflationRate;
+            
+            // Update profit displays with proper formatting
+            goldProfitEl.textContent = (goldProfit >= 0 ? '+' : '') + goldProfit.toFixed(1) + '%';
+            equityProfitEl.textContent = (equityProfit >= 0 ? '+' : '') + equityProfit.toFixed(1) + '%';
+            mutualFundProfitEl.textContent = (mutualFundProfit >= 0 ? '+' : '') + mutualFundProfit.toFixed(1) + '%';
+            fixedDepositProfitEl.textContent = (fixedDepositProfit >= 0 ? '+' : '') + fixedDepositProfit.toFixed(1) + '%';
+            
+            // Update profit colors based on value
+            updateProfitColor(goldProfitEl, goldProfit);
+            updateProfitColor(equityProfitEl, equityProfit);
+            updateProfitColor(mutualFundProfitEl, mutualFundProfit);
+            updateProfitColor(fixedDepositProfitEl, fixedDepositProfit);
+            
+            // Animate the update
+            animateCardUpdates();
+        }
+
+        // Update profit color based on value
+        function updateProfitColor(element, profit) {
+            element.classList.remove('positive', 'negative', 'neutral');
+            
+            if (profit > 2) {
+                element.classList.add('positive');
+            } else if (profit < 0) {
+                element.classList.add('negative');
+            } else {
+                element.classList.add('neutral');
+            }
+        }
+
+        // Animate card updates
+        function animateCardUpdates() {
+            const cards = document.querySelectorAll('.investment-card');
+            cards.forEach((card, index) => {
+                card.style.transform = 'scale(0.95)';
+                card.style.opacity = '0.8';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.3s ease';
+                    card.style.transform = 'scale(1)';
+                    card.style.opacity = '1';
+                    
+                    // Add a subtle glow effect
+                    card.classList.add('glow');
+                    setTimeout(() => {
+                        card.classList.remove('glow');
+                    }, 1000);
+                }, index * 100);
+            });
+        }
+
+        // Update app state from input values - FIXED
+        function updateAppStateFromInputs(isRealTime = false) {
+            const startYear = parseInt(startYearInput.value) || 2015;
+            const startAmount = parseInt(startAmountInput.value) || 40000;
+            
+            let isValid = true;
+            
+            // Validate year range
+            if (startYear < 2000 || startYear > 2025) {
+                if (!isRealTime) {
+                    showAlert('Please enter a year between 2000 and 2025', 'error');
+                }
+                startYearInput.style.borderColor = 'var(--danger)';
+                setTimeout(() => {
+                    startYearInput.style.borderColor = '';
+                }, 1000);
+                appState.currentStartYear = 2015;
+                startYearInput.value = 2015;
+                isValid = false;
+            } else {
+                appState.currentStartYear = startYear;
+                startYearInput.style.borderColor = 'var(--secondary)';
+            }
+            
+            // Validate amount
+            if (startAmount < 100 || startAmount > 1000000) {
+                if (!isRealTime) {
+                    showAlert('Please enter an amount between 100 and 1,000,000', 'error');
+                }
+                startAmountInput.style.borderColor = 'var(--danger)';
+                setTimeout(() => {
+                    startAmountInput.style.borderColor = '';
+                }, 1000);
+                appState.currentStartAmount = 40000;
+                startAmountInput.value = 40000;
+                isValid = false;
+            } else {
+                appState.currentStartAmount = startAmount;
+                startAmountInput.style.borderColor = 'var(--secondary)';
+            }
+            
+            if (isValid && !isRealTime) {
+                showAlert('Charts and investment data updated successfully!', 'success');
+            }
+            
+            // Update labels
+            updateLabels();
+            
+            if (isValid && !isRealTime) {
+                // Update all charts
+                updateAllCharts();
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type = 'success') {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // Create new alert
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            // Insert after input control section
+            const inputControlSection = document.querySelector('.input-control-section');
+            if (inputControlSection) {
+                inputControlSection.parentNode.insertBefore(alertDiv, inputControlSection.nextSibling);
+                
+                // Auto remove after 3 seconds
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+            }
+        }
+
+        // Update all labels based on current state
+        function updateLabels() {
+            // Update chart labels - FIXED: Use actual values
+            const amount = appState.currentStartAmount;
+            const year = appState.currentStartYear;
+            const years = 10;
+            
+            document.getElementById('chart-amount-label').textContent = amount.toLocaleString();
+            document.getElementById('chart-start-year-label').textContent = year;
+            document.getElementById('chart-end-year-label').textContent = Math.min(year + years, 2025);
+            document.getElementById('chart-years-label').textContent = Math.min(years, 2025 - year + 1);
+            
+            // Update example section
+            const inflationRate = calculateAverageInflationRate(year, years);
+            document.getElementById('example-inflation-rate').textContent = inflationRate.toFixed(1) + '%';
+            
+            // Update example calculations
+            const exampleAmount = 20;
+            document.getElementById('example-next-year').textContent = (exampleAmount * (1 + inflationRate/100)).toFixed(2);
+            document.getElementById('example-5-years').textContent = (exampleAmount * Math.pow(1 + inflationRate/100, 5)).toFixed(2);
+            document.getElementById('example-10-years').textContent = (exampleAmount * Math.pow(1 + inflationRate/100, 10)).toFixed(2);
+            
+            // Update average inflation rate
+            document.getElementById('avg-inflation-rate').textContent = inflationRate.toFixed(1) + '%';
+            appState.currentInflationRate = inflationRate;
+            
+            // Update analysis years based on input
+            const analysisYears = Math.min(10, 2025 - year + 1);
+            document.getElementById('analysis-years-label').textContent = analysisYears;
+            document.querySelectorAll('.analysis-year').forEach(el => {
+                el.textContent = analysisYears;
+            });
+            
+            // Update compound growth example
+            updateCompoundGrowthExample();
+        }
+
+        // Calculate average inflation rate for a period
+        function calculateAverageInflationRate(startYear, years) {
+            const endYear = Math.min(startYear + years - 1, 2025);
+            let totalInflation = 0;
+            let count = 0;
+            
+            for (let year = startYear; year <= endYear; year++) {
+                if (historicalInflationData[year]) {
+                    totalInflation += historicalInflationData[year];
+                    count++;
+                }
+            }
+            
+            return count > 0 ? totalInflation / count : 5.5; // Default if no data
+        }
+
+        // Update compound growth example
+        function updateCompoundGrowthExample() {
+            const amount = 50000;
+            const years = 10;
+            const returnRate = 12;
+            const inflationRate = appState.currentInflationRate;
+            
+            const futureValue = amount * Math.pow(1 + returnRate/100, years);
+            const inflationAdjusted = futureValue / Math.pow(1 + inflationRate/100, years);
+            const netGain = inflationAdjusted - amount;
+            
+            document.getElementById('compound-amount').textContent = amount.toLocaleString();
+            document.getElementById('compound-years').textContent = years;
+            document.getElementById('compound-future-value').textContent = Math.round(futureValue).toLocaleString();
+            document.getElementById('compound-inflation').textContent = inflationRate.toFixed(1) + '%';
+            document.getElementById('compound-inflation-adjusted').textContent = Math.round(inflationAdjusted).toLocaleString();
+            document.getElementById('compound-net-gain').textContent = Math.round(netGain).toLocaleString();
+        }
+
+        // Show/Hide Functions
+        function showMainApp() {
+            if (authContainer && mainApp) {
+                authContainer.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                
+                // Update user greeting
+                if (appState.currentUser && userGreeting) {
+                    userGreeting.textContent = `Welcome, ${appState.currentUser.name}`;
+                }
+                
+                // Trigger animations for sections
+                document.querySelectorAll('.section').forEach((section, index) => {
+                    section.style.animationDelay = `${index * 0.15}s`;
+                });
+            }
+        }
+        
+        function showAuth() {
+            if (authContainer && mainApp) {
+                authContainer.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+                
+                // Reset forms
+                if (loginFormElement) loginFormElement.reset();
+                if (registerFormElement) registerFormElement.reset();
+                if (loginForm) loginForm.classList.remove('hidden');
+                if (registerForm) registerForm.classList.add('hidden');
+                
+                // Clear errors
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.style.display = 'none';
+                });
+            }
+        }
+
+        // Show dynamic investment results
+        function showDynamicInvestmentResults() {
+            const dynamicResultsSection = document.getElementById('dynamic-investment-results');
+            const dynamicResultsGrid = document.querySelector('.dynamic-results');
+            
+            if (!dynamicResultsSection || !dynamicResultsGrid) return;
+            
+            // Get calculator values
+            const initialAmount = parseInt(calculatorAmountInput.value) || 50000;
+            const years = parseInt(calculatorYearsInput.value) || 10;
+            
+            // Update dynamic text - FIXED: Use actual values
+            document.getElementById('dynamic-savings-amount').textContent = '₹' + initialAmount.toLocaleString();
+            document.getElementById('dynamic-years').textContent = years;
+            
+            // Clear previous dynamic cards
+            dynamicResultsGrid.innerHTML = '';
+            
+            // Create dynamic investment cards
+            const investmentTypes = [
+                { type: 'gold', name: 'Gold', icon: 'gem', colorClass: 'gold' },
+                { type: 'equity', name: 'Equity (Stocks)', icon: 'chart-line', colorClass: 'equity' },
+                { type: 'mutualFund', name: 'Mutual Funds', icon: 'chart-pie', colorClass: 'mutual-fund' },
+                { type: 'fixedDeposit', name: 'Fixed Deposit', icon: 'landmark', colorClass: 'fixed-deposit' }
+            ];
+            
+            investmentTypes.forEach((inv, index) => {
+                const returnRate = appState.investmentReturns[inv.type];
+                const realProfit = returnRate - appState.currentInflationRate;
+                
+                // Calculate future value
+                const futureValue = initialAmount * Math.pow(1 + returnRate/100, years);
+                const futureValueInflation = futureValue / Math.pow(1 + appState.currentInflationRate/100, years);
+                
+                const card = document.createElement('div');
+                card.className = `investment-card ${inv.colorClass}`;
+                card.style.animationDelay = `${index * 0.2}s`;
+                
+                card.innerHTML = `
+                    <div class="trustability-badge trustability-${appState.investmentTrust[inv.type]}">
+                        ${appState.investmentTrust[inv.type].charAt(0).toUpperCase() + appState.investmentTrust[inv.type].slice(1)} Trust
+                    </div>
+                    <div class="investment-icon">
+                        <i class="fas fa-${inv.icon}"></i>
+                    </div>
+                    <h4>${inv.name}</h4>
+                    <p>Average Return</p>
+                    <div class="return-rate">${returnRate.toFixed(1)}%</div>
+                    <p>Real Profit After Inflation</p>
+                    <div class="return-rate ${realProfit > 2 ? 'positive' : realProfit < 0 ? 'negative' : 'neutral'}">
+                        ${realProfit >= 0 ? '+' : ''}${realProfit.toFixed(1)}%
+                    </div>
+                    <p style="font-size: 0.85rem; margin-top: 12px; color: var(--gray);">Future Value: <span class="rupee-symbol">₹</span>${Math.round(futureValueInflation).toLocaleString()}</p>
+                `;
+                
+                dynamicResultsGrid.appendChild(card);
+            });
+            
+            // Show the section with animation
+            dynamicResultsSection.classList.remove('hidden');
+            setTimeout(() => {
+                dynamicResultsSection.classList.add('show');
+                
+                // Animate cards
+                setTimeout(() => {
+                    document.querySelectorAll('.dynamic-results .investment-card').forEach((card, index) => {
+                        setTimeout(() => {
+                            card.classList.add('show');
+                        }, index * 200);
+                    });
+                }, 300);
+                
+                // Create dynamic comparison chart
+                createDynamicComparisonChart(initialAmount, years);
+            }, 100);
+        }
+
+        // Utility Functions
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+        }
+        
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.style.display = 'none';
+            }
+        }
+        
+        function animateCounter(element, finalValue, duration = 800) {
+            if (!element) return;
+            
+            const currentText = element.textContent || "0";
+            const startValue = parseFloat(currentText.replace(/[^0-9.-]+/g, "")) || 0;
+            const startTime = performance.now();
+            
+            function updateCounter(currentTime) {
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                
+                // Easing function
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                
+                const currentValue = startValue + (finalValue - startValue) * easeOutQuart;
+                
+                if (element.id === 'future-value' || element.id === 'power-loss') {
+                    element.innerHTML = '<span class="rupee-symbol">₹</span>' + Math.round(currentValue).toLocaleString();
+                } else {
+                    element.textContent = currentValue.toFixed(1) + '%';
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                }
+            }
+            
+            requestAnimationFrame(updateCounter);
+        }
+
+        // Update all charts - FIXED
+        function updateAllCharts() {
+            updateValueDecreaseChart();
+            updateInflationVsInvestmentChart();
+            updateInvestmentComparisonChart();
+            updateCalculator();
+        }
+
+        // Chart Initialization
+        function initializeCharts() {
+            // Update all charts with current data
+            updateAllCharts();
+        }
+        
+        function updateValueDecreaseChart() {
+            const valueDecreaseCtx = document.getElementById('valueDecreaseChart');
+            if (!valueDecreaseCtx) return;
+            
+            // Destroy previous chart if it exists
+            if (valueDecreaseChart) {
+                valueDecreaseChart.destroy();
+            }
+            
+            const startYear = appState.currentStartYear;
+            const startAmount = appState.currentStartAmount;
+            const years = 10;
+            
+            // Generate data for the chart
+            const labels = [];
+            const data = [];
+            let currentValue = startAmount;
+            
+            for (let i = 0; i <= years; i++) {
+                const year = startYear + i;
+                if (year > 2025) break;
+                
+                labels.push(year);
+                data.push(currentValue);
+                
+                // Apply inflation for next year
+                if (i < years && year <= 2024) {
+                    const inflationRate = historicalInflationData[year] || appState.currentInflationRate;
+                    currentValue = currentValue / (1 + inflationRate/100);
+                }
+            }
+            
+            valueDecreaseChart = new Chart(valueDecreaseCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Purchasing Power of ₹${startAmount.toLocaleString()}`,
+                        data: data,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#ef4444',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Value: ₹${context.raw.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Year',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Value in Today\'s ₹',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+            
+            // Animate the chart
+            setTimeout(() => {
+                const chartElement = document.getElementById('valueDecreaseChart');
+                if (chartElement) {
+                    chartElement.classList.add('show');
+                }
+            }, 300);
+        }
+        
+        function updateInflationVsInvestmentChart() {
+            const inflationVsInvestmentCtx = document.getElementById('inflationVsInvestmentChart');
+            if (!inflationVsInvestmentCtx) return;
+            
+            // Destroy previous chart if it exists
+            if (inflationVsInvestmentChart) {
+                inflationVsInvestmentChart.destroy();
+            }
+            
+            const amount = appState.currentStartAmount;
+            const years = 5;
+            
+            inflationVsInvestmentChart = new Chart(inflationVsInvestmentCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: years}, (_, i) => `Year ${i+1}`),
+                    datasets: [
+                        {
+                            label: `Inflation Impact (${appState.currentInflationRate.toFixed(1)}%)`,
+                            data: Array.from({length: years}, (_, i) => {
+                                return amount / Math.pow(1 + appState.currentInflationRate/100, i+1);
+                            }),
+                            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Equity Investment (14.5%)',
+                            data: Array.from({length: years}, (_, i) => {
+                                return amount * Math.pow(1 + appState.investmentReturns.equity/100, i+1);
+                            }),
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Mutual Fund (12.8%)',
+                            data: Array.from({length: years}, (_, i) => {
+                                return amount * Math.pow(1 + appState.investmentReturns.mutualFund/100, i+1);
+                            }),
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ₹${context.raw.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Years',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Value (₹)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function updateInvestmentComparisonChart() {
+            const investmentComparisonCtx = document.getElementById('investmentComparisonChart');
+            if (!investmentComparisonCtx) return;
+            
+            // Destroy previous chart if it exists
+            if (investmentComparisonChart) {
+                investmentComparisonChart.destroy();
+            }
+            
+            // Calculate real profits based on current inflation rate
+            const realProfits = {
+                gold: appState.investmentReturns.gold - appState.currentInflationRate,
+                equity: appState.investmentReturns.equity - appState.currentInflationRate,
+                mutualFund: appState.investmentReturns.mutualFund - appState.currentInflationRate,
+                fixedDeposit: appState.investmentReturns.fixedDeposit - appState.currentInflationRate
+            };
+            
+            investmentComparisonChart = new Chart(investmentComparisonCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Gold', 'Equity', 'Mutual Funds', 'Fixed Deposit'],
+                    datasets: [
+                        {
+                            label: `Average Return (${Math.min(10, 2025 - appState.currentStartYear + 1)} years)`,
+                            data: [
+                                appState.investmentReturns.gold,
+                                appState.investmentReturns.equity,
+                                appState.investmentReturns.mutualFund,
+                                appState.investmentReturns.fixedDeposit
+                            ],
+                            backgroundColor: '#3b82f6',
+                            borderColor: '#2563eb',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: `After Inflation (Real Profit)`,
+                            data: [
+                                realProfits.gold,
+                                realProfits.equity,
+                                realProfits.mutualFund,
+                                realProfits.fixedDeposit
+                            ],
+                            backgroundColor: '#10b981',
+                            borderColor: '#0da271',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Return (%)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function createDynamicComparisonChart(initialAmount, years) {
+            const dynamicChartCtx = document.getElementById('dynamicComparisonChart');
+            if (!dynamicChartCtx) return;
+            
+            // Destroy previous chart if it exists
+            if (dynamicComparisonChart) {
+                dynamicComparisonChart.destroy();
+            }
+            
+            // Limit to 5 years or actual years if less
+            const chartYears = Math.min(years, 5);
+            const labels = Array.from({length: chartYears}, (_, i) => `Year ${i+1}`);
+            
+            dynamicComparisonChart = new Chart(dynamicChartCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Inflation Impact',
+                            data: Array.from({length: chartYears}, (_, i) => {
+                                return initialAmount / Math.pow(1 + appState.currentInflationRate/100, i+1);
+                            }),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#ef4444',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Gold Investment',
+                            data: Array.from({length: chartYears}, (_, i) => {
+                                return initialAmount * Math.pow(1 + appState.investmentReturns.gold/100, i+1);
+                            }),
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4,
+                            pointBackgroundColor: '#fbbf24',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Equity Investment',
+                            data: Array.from({length: chartYears}, (_, i) => {
+                                return initialAmount * Math.pow(1 + appState.investmentReturns.equity/100, i+1);
+                            }),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4,
+                            pointBackgroundColor: '#10b981',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Mutual Fund',
+                            data: Array.from({length: chartYears}, (_, i) => {
+                                return initialAmount * Math.pow(1 + appState.investmentReturns.mutualFund/100, i+1);
+                            }),
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.4,
+                            pointBackgroundColor: '#3b82f6',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ₹${context.raw.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Years',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Value (₹)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+            
+            // Animate the chart
+            setTimeout(() => {
+                const chartElement = document.getElementById('dynamicComparisonChart');
+                if (chartElement) {
+                    chartElement.classList.add('show');
+                }
+            }, 500);
+        }
+
+        // Calculator Functions
+        function updateCalculator() {
+            const years = parseInt(calculatorYearsInput.value) || 10;
+            const initialAmount = parseInt(calculatorAmountInput.value) || 50000;
+            const inflationRate = appState.currentInflationRate;
+            
+            // Calculate future value
+            const futureValue = initialAmount / Math.pow(1 + inflationRate/100, years);
+            const loss = initialAmount - futureValue;
+            
+            // Update display with animation
+            const futureValueElement = document.getElementById('future-value');
+            const powerLossElement = document.getElementById('power-loss');
+            
+            if (futureValueElement) {
+                animateCounter(futureValueElement, Math.round(futureValue));
+            }
+            
+            if (powerLossElement) {
+                animateCounter(powerLossElement, Math.round(loss));
+            }
+            
+            // Update pie chart
+            updatePieChart(initialAmount, futureValue, loss);
+        }
+        
+        function updatePieChart(initialAmount, futureValue, loss) {
+            const pieCtx = document.getElementById('inflationPieChart');
+            if (!pieCtx) return;
+            
+            // Destroy previous chart if it exists
+            if (inflationPieChart) {
+                inflationPieChart.destroy();
+            }
+            
+            inflationPieChart = new Chart(pieCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Future Value', 'Loss to Inflation'],
+                    datasets: [{
+                        data: [futureValue, loss],
+                        backgroundColor: [
+                            '#10b981',
+                            '#ef4444'
+                        ],
+                        borderColor: [
+                            '#0da271',
+                            '#dc2626'
+                        ],
+                        borderWidth: 3,
+                        hoverOffset: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const percentage = Math.round((value / initialAmount) * 100);
+                                    return `${context.label}: ₹${value.toLocaleString()} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Animation Functions
+        function animateCharts() {
+            // Animate the pie chart
+            const pieChart = document.getElementById('inflationPieChart');
+            if (pieChart) {
+                pieChart.classList.add('show');
+            }
+        }
+        
+        function setupScrollAnimations() {
+            // Initialize animation for existing charts
+            setTimeout(() => {
+                document.querySelectorAll('.chart-animate').forEach(chart => {
+                    chart.classList.add('show');
+                });
+                
+                // Animate investment cards with delays
+                document.querySelectorAll('.investment-card').forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('show');
+                    }, index * 200);
+                });
+            }, 500);
+            
+            // Set up scroll listener for animations
+            window.addEventListener('scroll', handleScrollAnimations);
+            // Trigger once on load
+            handleScrollAnimations();
+        }
+        
+        function handleScrollAnimations() {
+            // Check which sections are in view and animate them
+            document.querySelectorAll('.section').forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (sectionTop < windowHeight * 0.85) {
+                    // Animate charts in this section
+                    section.querySelectorAll('.chart-animate').forEach(chart => {
+                        chart.classList.add('show');
+                    });
+                    
+                    // Animate investment cards in this section
+                    section.querySelectorAll('.investment-card').forEach((card, index) => {
+                        setTimeout(() => {
+                            card.classList.add('show');
+                        }, index * 200);
+                    });
+                }
+            });
+        }
+
+        // Handle scroll to highlight active nav link
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let currentSectionId = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 180;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    currentSectionId = '#' + section.id;
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentSectionId) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
